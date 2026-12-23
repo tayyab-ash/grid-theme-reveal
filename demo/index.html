@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>grid-theme-reveal demo</title>
+    <style>
+      :root {
+        --bg: #0b0d10;
+        --surface: #11151a;
+        --line: rgb(231 233 237 / 0.07);
+        --line-strong: #2a313b;
+        --fg: #e7e9ed;
+        --muted: #9299a4;
+        --accent: #c5f04a;
+        --accent-ink: #0b0d10;
+        color-scheme: dark;
+        --grid: 96px;
+      }
+      :root[data-theme="light"] {
+        --bg: #f6f7f9;
+        --surface: #eceef2;
+        --line: rgb(20 23 28 / 0.08);
+        --line-strong: #c4cad3;
+        --fg: #14171c;
+        --muted: #4b5260;
+        --accent: #4d7c0f;
+        --accent-ink: #ffffff;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        background-color: var(--bg);
+        /* The grid the boxes line up with, starting at the top-left corner. --grid is set by the Grid size control. */
+        background-image:
+          linear-gradient(to right, var(--line) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+        background-size: var(--grid) var(--grid);
+        background-attachment: fixed;
+        color: var(--fg);
+        font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      main {
+        max-width: 56rem;
+        margin: 0 auto;
+        padding: 4rem 1.5rem;
+      }
+      .mono {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      header p {
+        margin: 0;
+      }
+      button.icon {
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        padding: 0;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      button.icon:hover {
+        color: var(--fg);
+      }
+      h1 {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        line-height: 1;
+        letter-spacing: -0.04em;
+        margin: 1rem 0;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+      p {
+        color: var(--muted);
+        max-width: 40rem;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: end;
+        margin: 2.5rem 0;
+        padding: 1.25rem;
+        border: 1px solid var(--line-strong);
+        background: var(--surface);
+      }
+      label {
+        display: grid;
+        gap: 0.35rem;
+      }
+      select,
+      button {
+        font: inherit;
+        color: var(--fg);
+        background: var(--bg);
+        border: 1px solid var(--line-strong);
+        padding: 0.5rem 0.75rem;
+        min-height: 2.5rem;
+      }
+      button.primary {
+        background: var(--fg);
+        color: var(--bg);
+        border-color: var(--fg);
+        cursor: pointer;
+      }
+      button.primary:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+        gap: 1px;
+        background: var(--line-strong);
+        border: 1px solid var(--line-strong);
+      }
+      .card {
+        background: var(--bg);
+        padding: 1.5rem;
+      }
+      .card b {
+        color: var(--accent);
+      }
+      code {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 0.875em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="mono">grid-theme-reveal · demo</p>
+        <button id="icon" class="icon" type="button"></button>
+      </header>
+      <h1>Switch themes <em>box by box.</em></h1>
+      <p>
+        Pick a pattern, a box style and a grid size, then switch. The new theme is revealed through the background
+        grid, starting from wherever the pattern says.
+      </p>
+
+      <div class="controls">
+        <label>
+          <span class="mono">Pattern</span>
+          <select id="pattern"></select>
+        </label>
+        <label>
+          <span class="mono">Style</span>
+          <select id="style"></select>
+        </label>
+        <label>
+          <span class="mono">Grid size</span>
+          <select id="size"></select>
+        </label>
+        <button id="toggle" class="primary" type="button">Switch theme</button>
+      </div>
+
+      <div class="cards">
+        <div class="card"><b>01</b><p>Ten patterns: waves, sweeps, rain, spirals, clusters and more.</p></div>
+        <div class="card"><b>02</b><p>Three box styles: grow, corner and flip. Or <code>"surprise"</code>.</p></div>
+        <div class="card"><b>03</b><p>No CSS to copy. Falls back to a fade, and respects reduced motion.</p></div>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
