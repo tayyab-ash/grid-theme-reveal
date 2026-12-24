@@ -4,6 +4,8 @@ import { STYLES, boxShape, type RevealStyle } from "./styles.js";
 import type { Point } from "./types.js";
 
 export interface RevealOptions {
+  /** "grid" reveals the change box by box; "fade" cross-fades every colour instead. Default "grid". */
+  transition?: "grid" | "fade";
   /** The order boxes appear in. "surprise" picks a different pattern each time. Default "center". */
   pattern?: RevealPattern | "surprise";
   /** How each box appears. "surprise" picks a different style each time. Default "grow". */
@@ -28,7 +30,7 @@ export interface RevealOptions {
   onTop?: Element | readonly (Element | null)[] | null;
   /** Without View Transitions support: "fade" cross-fades colours, "instant" just switches. Default "fade". */
   fallback?: "fade" | "instant";
-  /** Length of the fallback colour fade in milliseconds. Default 300. */
+  /** Length of the colour fade in milliseconds, for `transition: "fade"` and the fallback. Default 300. */
   fadeDuration?: number;
 }
 
@@ -99,30 +101,49 @@ function raise(onTop: RevealOptions["onTop"]): string[] {
   return names;
 }
 
-async function fadeChange(change: () => void | Promise<void>, duration: number) {
-  const root = document.documentElement;
-  const style = document.createElement("style");
-  style.textContent = `:root.${FADE_CLASS},:root.${FADE_CLASS} *:not([${TOP_ATTRIBUTE}] *),:root.${FADE_CLASS} *::before,:root.${FADE_CLASS} *::after{transition:background-color ${duration}ms ease,border-color ${duration}ms ease,color ${duration}ms ease,fill ${duration}ms ease,stroke ${duration}ms ease !important}`;
-  document.head.appendChild(style);
-  root.classList.add(FADE_CLASS);
-  await change();
-  await new Promise((resolve) => setTimeout(resolve, duration + 50));
-  root.classList.remove(FADE_CLASS);
-  style.remove();
+let runId = 0;
+let running: ViewTransition | null = null;
+
+/** Cleans up after run `id`, unless a newer switch has taken over: that one cleans up for both. */
+function finish(id: number) {
+  if (id !== runId) return;
+  document.documentElement.classList.remove(ACTIVE_CLASS, FADE_CLASS);
+  running = null;
+  lowerAll();
 }
 
-let runId = 0;
+async function fadeChange(change: () => void | Promise<void>, duration: number, onTop: RevealOptions["onTop"]) {
+  const id = ++runId;
+  running?.skipTransition(); // A box reveal may still be running.
+  running = null;
+
+  const root = document.documentElement;
+  const style = document.createElement("style");
+  // Theme icons, and anything inside an onTop element, keep their own animations.
+  style.textContent = `:root.${FADE_CLASS},:root.${FADE_CLASS} *:not([${TOP_ATTRIBUTE}] *,.gtr-icon,.gtr-icon *),:root.${FADE_CLASS} *::before,:root.${FADE_CLASS} *::after{transition:background-color ${duration}ms ease,border-color ${duration}ms ease,color ${duration}ms ease,fill ${duration}ms ease,stroke ${duration}ms ease !important}`;
+  document.head.appendChild(style);
+  raise(onTop);
+  root.classList.add(FADE_CLASS);
+  try {
+    await change();
+    await new Promise((resolve) => setTimeout(resolve, duration + 50));
+  } finally {
+    style.remove();
+    finish(id);
+  }
+}
 
 /**
  * Runs `change` (usually switching the theme) and reveals its result box by box.
  *
  * Uses the View Transitions API: the old page stays on screen while the new one is shown
- * clipped to a set of growing boxes, redrawn each frame. With reduced motion the
- * change happens instantly; without View Transitions it fades (or is instant, see `fallback`).
+ * clipped to a set of growing boxes, redrawn each frame. With reduced motion, or in a
+ * background tab, the change happens instantly; without View Transitions it fades (or is instant, see `fallback`).
  * Resolves when the reveal has finished.
  */
 export async function revealTheme(change: () => void | Promise<void>, options: RevealOptions = {}): Promise<void> {
   const {
+    transition: kind = "grid",
     pattern = "center",
     style = "grow",
     tileSize = 96,
@@ -133,18 +154,9 @@ export async function revealTheme(change: () => void | Promise<void>, options: R
     fadeDuration = 300,
   } = options;
 
-  if (typeof document === "undefined" || prefersReducedMotion()) return change();
-  if (!supportsReveal()) {
-    if (fallback !== "fade") return change();
-    // Marked so the fade leaves animations inside them alone.
-    const fadeId = ++runId;
-    raise(options.onTop);
-    try {
-      return await fadeChange(change, fadeDuration);
-    } finally {
-      if (fadeId === runId) lowerAll();
-    }
-  }
+  if (typeof document === "undefined" || document.visibilityState === "hidden" || prefersReducedMotion()) return change();
+  if (kind === "fade") return fadeChange(change, fadeDuration, options.onTop);
+  if (!supportsReveal()) return fallback === "fade" ? fadeChange(change, fadeDuration, options.onTop) : change();
 
   const offset = typeof gridOffset === "function" ? gridOffset() : gridOffset;
   const origin = resolveOrigin(options.origin);
@@ -177,9 +189,11 @@ export async function revealTheme(change: () => void | Promise<void>, options: R
   };
   setClip("inset(100%)");
   document.head.append(css, clip);
+  root.classList.remove(FADE_CLASS); // A fade may still be running, and would blur the snapshots.
   root.classList.add(ACTIVE_CLASS);
 
   const transition = document.startViewTransition(change);
+  running = transition;
 
   transition.ready
     .then(() => {
@@ -222,10 +236,6 @@ export async function revealTheme(change: () => void | Promise<void>, options: R
   } finally {
     css.remove();
     clip.remove();
-    // Only the latest run owns the class and the raised elements, so a cancelled earlier run doesn't end the newer one.
-    if (id === runId) {
-      root.classList.remove(ACTIVE_CLASS);
-      lowerAll();
-    }
+    finish(id);
   }
 }

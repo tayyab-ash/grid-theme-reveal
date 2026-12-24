@@ -1,6 +1,6 @@
 {
   "name": "grid-theme-reveal",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Switch themes box by box: a View Transitions reveal that sweeps the new theme across a grid, with 10 patterns and 3 box styles.",
   "keywords": [
     "theme",
@@ -41,6 +41,7 @@
   "files": [
     "dist",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {

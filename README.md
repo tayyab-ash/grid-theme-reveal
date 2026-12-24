@@ -5,10 +5,12 @@ Switch themes **box by box**. The new theme sweeps across the screen one grid bo
 - **10 patterns:** `switch`, `center`, `diamond`, `diagonal`, `scanline`, `rain`, `spiral`, `checkerboard`, `clusters`, `random`
 - **3 box styles:** `grow`, `corner`, `flip`, or `"surprise"` for a different combination on every switch
 - **A moon that turns into a sun:** an optional animated icon for your button, which stays live above the reveal
+- **System theme:** follow the visitor's device until they choose, and keep every open tab in sync
 - **No CSS to copy:** everything it needs is injected while it runs
 - **Line it up with your own background grid:** box size and grid offset are options
+- **Or just a fade:** `transition: "fade"` cross-fades the colours instead
 - **Graceful everywhere:** instant with reduced motion; a colour fade where View Transitions aren't supported
-- **Works with anything:** plain JS, React, Vue or Svelte. A tiny React hook and icon component are included.
+- **Works with anything:** plain JS, React, Vue or Svelte. For React there are hooks and a ready-made button.
 - **Small:** no dependencies, about 5 kB gzipped
 
 ```bash
@@ -46,32 +48,59 @@ const script = getThemeScript({ colors: { dark: "#0b0d10", light: "#f6f7f9" } })
 // <script>{script}</script>  (or dangerouslySetInnerHTML in React, or an inline script in your HTML template)
 ```
 
+### Following the visitor's device
+
+```ts
+const theme = createThemeStore({ defaultTheme: "system" });
+```
+
+The page now matches the device's light or dark setting, and fades along when it changes, until the visitor chooses a theme. For a light / dark / system selector:
+
+```ts
+theme.set("system"); // follow the device again
+theme.preference(); // "system", "dark" or "light": what was chosen
+theme.get(); // "dark" or "light": what is showing
+```
+
+Pass `defaultTheme: "system"` to `getThemeScript` too. If your themes have other names, say which ones to use with `systemThemes: { dark: "night", light: "sun" }`.
+
 ### React
 
 ```tsx
 import { createThemeStore } from "grid-theme-reveal";
-import { ThemeIcon, useTheme } from "grid-theme-reveal/react";
+import { ThemeToggle } from "grid-theme-reveal/react";
 
 const store = createThemeStore({ reveal: { pattern: "spiral" } }); // once, outside components
 
-export function ThemeButton() {
-  const [theme, , toggle] = useTheme(store);
-  return (
-    <button
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-      onClick={(event) => toggle({ origin: event.currentTarget, onTop: event.currentTarget })}
-    >
-      <ThemeIcon sun={theme === "light"} />
-    </button>
-  );
+export function Header() {
+  return <ThemeToggle store={store} className="theme-button" />;
 }
 ```
 
-In Next.js or other server-rendered apps, use it in a client component (`"use client"`).
+`ThemeToggle` is a plain `<button>` with the moon and sun icon, a label for screen readers, and no styles of its own. Give it a solid background, because it stays live above the reveal. It takes any button prop, plus:
+
+| Prop | Default | |
+|---|---|---|
+| `label` | `"Switch to light theme"` | The label and tooltip: text, or a function that gets the next theme |
+| `isLight` | the theme named `light` | Which themes show the sun |
+| `iconSize` | `16` | Icon size in CSS pixels |
+| `reveal` | the store's | Reveal options for this button only |
+| `children` | the icon | Your own content instead of the icon |
+
+To build your own, use the hooks:
+
+```tsx
+import { useTheme, useThemePreference } from "grid-theme-reveal/react";
+
+const [theme, setTheme, toggle] = useTheme(store); // what is showing
+const [preference, setPreference] = useThemePreference(store); // what was chosen, including "system"
+```
+
+In Next.js or other server-rendered apps, use them in a client component (`"use client"`).
 
 ### The moon and sun icon
 
-`ThemeIcon` is one shape that spins while the moon turns into a sun, and back. It takes the button's text colour, and `size` sets its width and height (default 16). Without React:
+`ThemeToggle` uses `ThemeIcon`, which you can also use on its own: `<ThemeIcon sun={theme === "light"} />`. It is one shape that spins while the moon turns into a sun, and back. It takes the button's text colour, and `size` sets its width and height (default 16). Without React:
 
 ```ts
 import { createThemeIcon, createThemeStore } from "grid-theme-reveal";
@@ -103,6 +132,7 @@ await revealTheme(() => document.documentElement.classList.toggle("dark"), {
 
 | Option | Default | |
 |---|---|---|
+| `transition` | `"grid"` | `"grid"` for the boxes, or `"fade"` to cross-fade every colour |
 | `pattern` | `"center"` | The order the boxes appear in, or `"surprise"` |
 | `style` | `"grow"` | How each box appears, or `"surprise"` |
 | `origin` | screen centre | Where `switch` and `diamond` waves start: `{ x, y }` or an element |
@@ -112,11 +142,13 @@ await revealTheme(() => document.documentElement.classList.toggle("dark"), {
 | `gridOffset` | `{ x: 0, y: 0 }` | Where a grid line crosses, so boxes match your background grid. Can be a function, measured at each switch. |
 | `onTop` | none | An element, or several, that switch at once and stay live above the reveal, such as the theme button |
 | `fallback` | `"fade"` | Without View Transitions: `"fade"` or `"instant"` |
-| `fadeDuration` | `300` | Length of the fallback fade in milliseconds |
+| `fadeDuration` | `300` | Length of the fade in milliseconds |
 
-`createThemeStore` also takes `themes` (default `["dark", "light"]`; any number of names works with `toggle()`), `defaultTheme`, `storageKey` (default `"theme"`), `attribute` (`"data-theme"` or `"class"`), `colors`, and `reveal` (options above, or `false` to switch instantly).
+`createThemeStore` also takes `themes` (default `["dark", "light"]`; any number of names works with `toggle()`), `defaultTheme` (a theme or `"system"`), `systemThemes`, `storageKey` (default `"theme"`), `attribute` (`"data-theme"` or `"class"`), `colors`, and `reveal` (options above, or `false` to switch instantly).
 
 `store.set(theme, x)` and `store.toggle(x)` take an origin (a point or an element) or reveal options for that switch only.
+
+Switches made in another tab are followed automatically. Those, and changes of the device's theme, always fade: the boxes are for switches made on the page. With reduced motion, and in background tabs, the theme changes instantly.
 
 ### Choosing a box size
 
