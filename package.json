@@ -14,7 +14,7 @@
   ],
   "license": "MIT",
   "author": "Muhammad Tayyab Ashraf",
-  "homepage": "https://github.com/tayyab-ash/grid-theme-reveal#readme",
+  "homepage": "https://tayyab-ash.github.io/grid-theme-reveal/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tayyab-ash/grid-theme-reveal.git"
@@ -49,6 +49,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "demo": "vite demo --port 5190",
+    "demo:build": "vite build demo --base ./ --outDir ../demo-dist --emptyOutDir",
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {

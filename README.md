@@ -2,6 +2,8 @@
 
 Switch themes **box by box**. The new theme sweeps across the screen one grid box at a time, in a wave, a spiral, a rain of columns, or any of 10 patterns, using the browser's View Transitions API.
 
+**[Try the live demo](https://tayyab-ash.github.io/grid-theme-reveal/)**
+
 - **10 patterns:** `switch`, `center`, `diamond`, `diagonal`, `scanline`, `rain`, `spiral`, `checkerboard`, `clusters`, `random`
 - **3 box styles:** `grow`, `corner`, `flip`, or `"surprise"` for a different combination on every switch
 - **A moon that turns into a sun:** an optional animated icon for your button, which stays live above the reveal
@@ -192,13 +194,15 @@ createThemeStore({ reveal: { tileSize: 96, gridOffset: () => ({ x: window.innerW
 
 ## Demo
 
+Try it at [tayyab-ash.github.io/grid-theme-reveal](https://tayyab-ash.github.io/grid-theme-reveal/), or run it yourself:
+
 ```bash
 git clone https://github.com/tayyab-ash/grid-theme-reveal && cd grid-theme-reveal
 npm install
 npm run demo
 ```
 
-Seen live on [tayyabx.com](https://www.tayyabx.com) (use the theme button in the header).
+Also in use on [tayyabx.com](https://www.tayyabx.com) (use the theme button in the header).
 
 ## Licence
 
