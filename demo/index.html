@@ -45,6 +45,10 @@
         color: var(--fg);
         font: 16px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       }
+      /* The lines are this page's own background. The reveal works the same without them. */
+      :root:has(#lines:not(:checked)) body {
+        background-image: none;
+      }
       main {
         max-width: 56rem;
         margin: 0 auto;
@@ -104,6 +108,20 @@
         display: grid;
         gap: 0.35rem;
       }
+      .check {
+        display: flex;
+        flex-basis: 100%;
+        align-items: center;
+        gap: 0.6rem;
+        cursor: pointer;
+      }
+      .check input {
+        width: 1rem;
+        height: 1rem;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
       select,
       button {
         font: inherit;
@@ -112,6 +130,16 @@
         border: 1px solid var(--line-strong);
         padding: 0.5rem 0.75rem;
         min-height: 2.5rem;
+      }
+      /* The browser's own arrow sits against the edge, so draw one. The grey reads on both themes. */
+      select {
+        appearance: none;
+        padding-right: 2.25rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237d8590' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 0.75rem;
+        cursor: pointer;
       }
       button.primary {
         background: var(--fg);
@@ -185,6 +213,10 @@
           </select>
         </label>
         <button id="toggle" class="primary" type="button">Switch theme</button>
+        <label class="check">
+          <input id="lines" type="checkbox" checked />
+          <span class="mono">Show grid lines (this page's background, not part of the package)</span>
+        </label>
       </div>
 
       <div class="cards">

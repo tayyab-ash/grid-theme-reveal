@@ -165,7 +165,9 @@ Very small boxes on a large screen mean thousands of boxes per frame, so stay at
 
 ### Lining up with a background grid
 
-If your page has a grid background, pass its box size and where its lines cross. For a grid centred on the page:
+Your page doesn't need a visible grid. The package never draws any lines, and the boxes only exist during the switch.
+
+If your page does have a grid background, pass its box size and where its lines cross. For a grid centred on the page:
 
 ```ts
 createThemeStore({ reveal: { tileSize: 96, gridOffset: () => ({ x: window.innerWidth / 2, y: 0 }) } });
