@@ -137,7 +137,7 @@ describe("onTop", () => {
     const button = document.createElement("button");
     const done = revealTheme(() => {}, { onTop: button });
     expect(button.hasAttribute("data-gtr-top")).toBe(true);
-    expect(document.head.textContent).toContain(":not([data-gtr-top] *)");
+    expect(document.head.textContent).toContain(":not([data-gtr-top] *,");
     await vi.runAllTimersAsync();
     await done;
     expect(button.hasAttribute("data-gtr-top")).toBe(false);

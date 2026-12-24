@@ -3,6 +3,8 @@ import { PATTERNS, STYLES, createThemeIcon, createThemeStore, type RevealPattern
 const patternSelect = document.querySelector<HTMLSelectElement>("#pattern")!;
 const styleSelect = document.querySelector<HTMLSelectElement>("#style")!;
 const sizeSelect = document.querySelector<HTMLSelectElement>("#size")!;
+const transitionSelect = document.querySelector<HTMLSelectElement>("#transition")!;
+const preferenceSelect = document.querySelector<HTMLSelectElement>("#preference")!;
 const toggle = document.querySelector<HTMLButtonElement>("#toggle")!;
 const iconButton = document.querySelector<HTMLButtonElement>("#icon")!;
 
@@ -22,28 +24,33 @@ for (const [select, options, initial] of [
   for (const option of options) select.add(new Option(option, option, false, option === initial));
 }
 
-const store = createThemeStore({ colors: { dark: "#0b0d10", light: "#f6f7f9" } });
+const store = createThemeStore({ defaultTheme: "system", colors: { dark: "#0b0d10", light: "#f6f7f9" } });
 
 const icon = createThemeIcon({ sun: store.get() === "light", size: 18 });
 iconButton.append(icon.element);
 
-const updateIcon = () => {
+const update = () => {
   const light = store.get() === "light";
   icon.setSun(light);
   iconButton.setAttribute("aria-label", light ? "Switch to dark theme" : "Switch to light theme");
+  preferenceSelect.value = store.preference();
 };
-updateIcon();
-store.subscribe(updateIcon);
+update();
+store.subscribe(update);
 
-// Each switch uses the choices currently selected, and starts its waves at the clicked button.
+/** The choices currently selected, with waves starting at `origin`. */
+const reveal = (origin: Element) => ({
+  transition: transitionSelect.value as "grid" | "fade",
+  pattern: patternSelect.value as RevealPattern | "surprise",
+  style: styleSelect.value as RevealStyle | "surprise",
+  tileSize: tileSize(),
+  origin,
+  onTop: iconButton, // so the whole moon-to-sun spin is visible
+});
+
 for (const button of [toggle, iconButton]) {
-  button.addEventListener("click", () => {
-    void store.toggle({
-      pattern: patternSelect.value as RevealPattern | "surprise",
-      style: styleSelect.value as RevealStyle | "surprise",
-      tileSize: tileSize(),
-      origin: button,
-      onTop: iconButton, // so the whole moon-to-sun spin is visible
-    });
-  });
+  button.addEventListener("click", () => void store.toggle(reveal(button)));
 }
+preferenceSelect.addEventListener("change", () => {
+  void store.set(preferenceSelect.value as "system" | "dark" | "light", reveal(preferenceSelect));
+});
